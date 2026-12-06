@@ -1,0 +1,28 @@
+name: upload-watch
+
+on:
+  schedule:
+    - cron: "47 1 * * *" # 매일 01:47 UTC = 10:47 KST (정각·30분 혼잡 회피)
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "정상이어도 시험 메시지 보내기"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 오늘 업로드 확인
+        env:
+          YOUTUBE_CHANNEL_ID: UCXd4rZ7HxgxcG5HjgqvrIjw
+          TELEGRAM_ALERT_BOT_TOKEN: ${{ secrets.TELEGRAM_ALERT_BOT_TOKEN }}
+          TELEGRAM_PERSONAL_CHAT_ID: ${{ secrets.TELEGRAM_PERSONAL_CHAT_ID }}
+          FORCE_TEST: ${{ inputs.test && '1' || '0' }}
+        run: python3 watch.py

@@ -1,0 +1,17 @@
+# 진단용: 이 공개 저장소에서 예약 실행이 실제로 도는지 확인한다. 알림 없음. 확인 후 지운다.
+name: schedule-probe
+
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "schedule probe $(date -u +%FT%TZ)"

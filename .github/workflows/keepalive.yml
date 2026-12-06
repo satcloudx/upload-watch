@@ -1,0 +1,25 @@
+# 공개 저장소는 60일 동안 활동이 없으면 예약 실행이 자동으로 꺼진다.
+# 매달 1일 기록 파일 한 줄을 갱신해 활동을 남긴다.
+name: keepalive
+
+on:
+  schedule:
+    - cron: "13 2 1 * *" # 매달 1일 02:13 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          date -u +%FT%TZ > .keepalive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .keepalive
+          git commit -m "keepalive $(date -u +%F)"
+          git push
